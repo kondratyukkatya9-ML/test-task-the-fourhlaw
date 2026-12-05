@@ -4,3 +4,4 @@ numpy>=1.26
 yt-dlp>=2024.1
 # optional: visual label review
 # fiftyone>=1.0
+sahi
