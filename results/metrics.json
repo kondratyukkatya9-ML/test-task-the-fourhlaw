@@ -4,7 +4,8 @@
       "gt": 687,
       "detection_rate": 0.6768558951965066,
       "precision": 0.3001936733376372,
-      "false_alarms_per_min": 1601.9704433497539,
+      "false_alarms_per_min": 320.39408866995075,
+      "fp_per_frame": 5.3399014778325125,
       "ttfd_median_s": 0.0,
       "tracks_found": 189,
       "tracks_never": 141
@@ -13,7 +14,8 @@
       "gt": 355,
       "detection_rate": 0.6056338028169014,
       "precision": 0.38392857142857145,
-      "false_alarms_per_min": 509.8522167487685,
+      "false_alarms_per_min": 101.9704433497537,
+      "fp_per_frame": 1.6995073891625616,
       "ttfd_median_s": 0.0,
       "tracks_found": 198,
       "tracks_never": 120
@@ -34,5 +36,5 @@
     }
   },
   "conf": 0.25,
-  "minutes": 0.6766666666666666
+  "n_frames": 203
 }

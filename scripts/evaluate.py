@@ -3,7 +3,8 @@
 Usage: python scripts/evaluate.py --weights best.pt --data /content/drive/MyDrive/fourthlaw/data --out results
 Distance: d = CAR_LEN * f_px / longest box side (px), f_px from the diagonal FOV and clip resolution.
 GT farther than 400 m is ignored (not FN); predictions matched to it or estimated >400 m are ignored (not FP).
-TTFD: GT boxes linked across frames into tracks (IoU >= 0.3); TTFD = first detected frame - track start.
+False alarms / min = FP * 60 / N_frames (formula from the task); FP per frame is reported too.
+TTFD: GT boxes linked across frames into tracks (IoU >= 0.3); TTFD = first detected frame - track start, in video seconds.
 """
 import argparse, glob, json, os
 import cv2, numpy as np
@@ -42,11 +43,11 @@ os.makedirs(f"{a.out}/vis", exist_ok=True)
 model = YOLO(a.weights)
 
 tot = {b: dict(tp=0, fn=0, fp=0, ttfd=[], never=0) for b in (0, 1)}
-per_clip, minutes = {}, 0
+per_clip, n_frames = {}, 0
 for v, (W, H) in CLIPS.items():
     f_px = (np.hypot(W, H) / 2) / np.tan(np.radians(a.dfov / 2))
     dist = lambda b: a.car * f_px / max((b[2]-b[0]) * W, (b[3]-b[1]) * H)
-    imgs = sorted(glob.glob(f"{a.data}/frames/{v}/*.jpg")); minutes += len(imgs) / a.fps / 60
+    imgs = sorted(glob.glob(f"{a.data}/frames/{v}/*.jpg")); n_frames += len(imgs)
     c = dict(frames=len(imgs), gt=0, tp=0, fp=0)
     tracks = []                                   # dict(box, last, start, band, hit)
     for k, path in enumerate(imgs):
@@ -89,11 +90,13 @@ for v, (W, H) in CLIPS.items():
 summary = {}
 for b, s in tot.items():
     row = dict(gt=s["tp"] + s["fn"], detection_rate=s["tp"] / max(s["tp"] + s["fn"], 1),
-               precision=s["tp"] / max(s["tp"] + s["fp"], 1), false_alarms_per_min=s["fp"] / minutes,
+               precision=s["tp"] / max(s["tp"] + s["fp"], 1),
+               false_alarms_per_min=s["fp"] * 60 / n_frames,     # task formula
+               fp_per_frame=s["fp"] / n_frames,
                ttfd_median_s=float(np.median(s["ttfd"])) if s["ttfd"] else None,
                tracks_found=len(s["ttfd"]), tracks_never=s["never"])
     summary[BANDS[b]] = row
     print(f"{BANDS[b]}: GT {row['gt']}, detection rate {row['detection_rate']:.2f}, precision {row['precision']:.2f}, "
-          f"false alarms/min {row['false_alarms_per_min']:.1f}, TTFD median {row['ttfd_median_s']}s "
-          f"({row['tracks_found']} tracks found, {row['tracks_never']} never)")
-json.dump(dict(bands=summary, clips=per_clip, conf=a.conf, minutes=minutes), open(f"{a.out}/metrics.json", "w"), indent=2)
+          f"false alarms/min {row['false_alarms_per_min']:.1f}, FP/frame {row['fp_per_frame']:.2f}, "
+          f"TTFD median {row['ttfd_median_s']}s ({row['tracks_found']} tracks found, {row['tracks_never']} never)")
+json.dump(dict(bands=summary, clips=per_clip, conf=a.conf, n_frames=n_frames), open(f"{a.out}/metrics.json", "w"), indent=2)
