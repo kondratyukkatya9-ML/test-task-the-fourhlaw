@@ -1,0 +1,38 @@
+{
+  "bands": {
+    "0-200 m": {
+      "gt": 687,
+      "detection_rate": 0.6768558951965066,
+      "precision": 0.3001936733376372,
+      "false_alarms_per_min": 1601.9704433497539,
+      "ttfd_median_s": 0.0,
+      "tracks_found": 189,
+      "tracks_never": 141
+    },
+    "200-400 m": {
+      "gt": 355,
+      "detection_rate": 0.6056338028169014,
+      "precision": 0.38392857142857145,
+      "false_alarms_per_min": 509.8522167487685,
+      "ttfd_median_s": 0.0,
+      "tracks_found": 198,
+      "tracks_never": 120
+    }
+  },
+  "clips": {
+    "eval": {
+      "frames": 153,
+      "gt": 440,
+      "tp": 337,
+      "fp": 1181
+    },
+    "eval2": {
+      "frames": 50,
+      "gt": 1520,
+      "tp": 382,
+      "fp": 330
+    }
+  },
+  "conf": 0.25,
+  "minutes": 0.6766666666666666
+}
